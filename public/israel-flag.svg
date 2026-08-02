@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+  <title id="title">Flag of Israel</title>
+  <desc id="desc">A blue Star of David between two horizontal blue stripes on a white background.</desc>
+  <rect width="640" height="480" fill="#ffffff"/>
+  <rect y="48" width="640" height="64" fill="#0038b8"/>
+  <rect y="368" width="640" height="64" fill="#0038b8"/>
+  <g fill="none" stroke="#0038b8" stroke-width="32" stroke-linejoin="round">
+    <path d="M320 152 247 278h146z"/>
+    <path d="M320 328 247 202h146z"/>
+  </g>
+</svg>

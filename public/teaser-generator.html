@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GreenCourt Teaser Generator</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #0c2b21;
+        --panel: #12392c;
+        --court: #2aa25f;
+        --line: #f2fff3;
+        --ball: #dff56e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 18% 8%, #1e5e44, transparent 32%), var(--bg);
+        font-family: Trebuchet MS, Segoe UI, sans-serif;
+        color: #effff4;
+      }
+
+      .wrap {
+        width: min(980px, 96vw);
+        display: grid;
+        gap: 1rem;
+      }
+
+      .panel {
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 16px;
+        padding: 0.9rem;
+        background: linear-gradient(160deg, rgba(18, 57, 44, 0.9), rgba(8, 33, 24, 0.9));
+      }
+
+      canvas {
+        width: 100%;
+        height: auto;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: #173f2f;
+        display: block;
+      }
+
+      .controls {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 0.6rem 1rem;
+        background: linear-gradient(145deg, #d6f22f, #b7da1a);
+        color: #11240f;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .hint {
+        color: rgba(235, 255, 240, 0.82);
+        margin: 0;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="panel">
+        <h1>GreenCourt Short Teaser Generator</h1>
+        <p class="hint">Creates a 7-second tennis-court mini movie with floating 360 camera feel and downloads it as WebM.</p>
+        <div class="controls">
+          <button id="previewBtn" type="button">Start Preview</button>
+          <button id="recordBtn" type="button">Record 7s Video</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <canvas id="scene" width="1280" height="720"></canvas>
+      </section>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+      const previewBtn = document.getElementById('previewBtn');
+      const recordBtn = document.getElementById('recordBtn');
+
+      let start = performance.now();
+      let rafId = 0;
+
+      function drawFrame(timeMs) {
+        const t = (timeMs - start) / 1000;
+        const w = canvas.width;
+        const h = canvas.height;
+
+        ctx.clearRect(0, 0, w, h);
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, '#1a5a41');
+        bgGrad.addColorStop(1, '#0c2b21');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+
+        const orbit = t * (Math.PI * 2 / 7);
+        const camRoll = Math.sin(orbit) * 0.045;
+        const camFloat = Math.sin(t * 1.9) * 16;
+
+        ctx.save();
+        ctx.translate(cx, cy + camFloat);
+        ctx.rotate(camRoll);
+
+        const courtW = 760;
+        const courtH = 430;
+
+        ctx.transform(1, -0.12, 0, 0.82, 0, 0);
+        ctx.translate(-courtW / 2, -courtH / 2);
+
+        const courtGrad = ctx.createLinearGradient(0, 0, 0, courtH);
+        courtGrad.addColorStop(0, '#32b56d');
+        courtGrad.addColorStop(1, '#248b55');
+        ctx.fillStyle = courtGrad;
+        ctx.fillRect(0, 0, courtW, courtH);
+
+        ctx.strokeStyle = 'rgba(245,255,243,0.95)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(10, 10, courtW - 20, courtH - 20);
+
+        ctx.lineWidth = 3;
+        ctx.strokeRect(70, 52, courtW - 140, courtH - 104);
+
+        ctx.beginPath();
+        ctx.moveTo(courtW / 2, 52);
+        ctx.lineTo(courtW / 2, courtH - 52);
+        ctx.moveTo(70, courtH / 2);
+        ctx.lineTo(courtW - 70, courtH / 2);
+        ctx.moveTo(70, 150);
+        ctx.lineTo(courtW - 70, 150);
+        ctx.moveTo(70, courtH - 150);
+        ctx.lineTo(courtW - 70, courtH - 150);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f4f4f4';
+        ctx.fillRect(70, courtH / 2 - 3, courtW - 140, 6);
+
+        const bx = courtW * 0.65 + Math.sin(t * 2.1) * 180;
+        const by = courtH * 0.45 + Math.cos(t * 2.4) * 120;
+        const bz = Math.sin(t * 3.2) * 8;
+
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = '#ddff7f';
+        ctx.beginPath();
+        ctx.arc(bx - 28, by + 26, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(bx, by - bz);
+        const ballGrad = ctx.createRadialGradient(-5, -5, 1, 0, 0, 16);
+        ballGrad.addColorStop(0, '#f9ffd9');
+        ballGrad.addColorStop(1, '#d8f160');
+        ctx.fillStyle = ballGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = 'bold 54px Trebuchet MS';
+        ctx.textAlign = 'center';
+        ctx.fillText('GreenCourt', cx, 74);
+
+        ctx.fillStyle = 'rgba(235,255,240,0.9)';
+        ctx.font = '24px Trebuchet MS';
+        ctx.fillText('Tennis | Technology | Environment', cx, 108);
+
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      function startPreview() {
+        cancelAnimationFrame(rafId);
+        start = performance.now();
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      async function recordVideo() {
+        startPreview();
+
+        const stream = canvas.captureStream(30);
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, {
+          mimeType: 'video/webm;codecs=vp9',
+          videoBitsPerSecond: 5_000_000,
+        });
+
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            chunks.push(event.data);
+          }
+        };
+
+        recorder.start();
+
+        await new Promise((resolve) => setTimeout(resolve, 7000));
+
+        recorder.stop();
+
+        await new Promise((resolve) => {
+          recorder.onstop = resolve;
+        });
+
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'greencourt_teaser.webm';
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      previewBtn.addEventListener('click', startPreview);
+      recordBtn.addEventListener('click', () => {
+        recordBtn.disabled = true;
+        recordBtn.textContent = 'Recording...';
+        recordVideo().finally(() => {
+          recordBtn.disabled = false;
+          recordBtn.textContent = 'Record 7s Video';
+        });
+      });
+
+      startPreview();
+    </script>
+  </body>
+</html>
